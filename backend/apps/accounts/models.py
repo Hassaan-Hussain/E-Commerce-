@@ -1,4 +1,6 @@
 from django.db import models
+from django.db.models import Q
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 
 class UserManager(BaseUserManager):
@@ -32,3 +34,42 @@ class User(AbstractUser):
     
     def __str__(self):
         return self.email
+
+class Address(models.Model):
+    ADDRESS_TYPES = (
+        ("shipping", "Shipping"),
+        ("billing", "Billing"),
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="addresses",
+    )
+    label = models.CharField(max_length=50, blank=True)  # e.g., "Home", "Office"
+    phone_number = models.CharField(max_length=20)
+    street_address = models.CharField(max_length=255)
+    city = models.CharField(max_length=100)
+    state_province = models.CharField(max_length=100, blank=True)
+    postal_code = models.CharField(max_length=20)
+    country = models.CharField(max_length=100, default="Pakistan")
+    address_type = models.CharField(max_length=10, choices=ADDRESS_TYPES, default="shipping")
+    is_default = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name_plural = "Addresses"
+        ordering = ["-is_default", "-created_at"]
+
+    def save(self, *args, **kwargs):
+        # Ensure only one default address per user & address_type
+        if self.is_default:
+            Address.objects.filter(
+                user=self.user,
+                address_type=self.address_type,
+                is_default=True,
+            ).exclude(pk=self.pk).update(is_default=False)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.full_name} - {self.city} ({self.address_type})"
