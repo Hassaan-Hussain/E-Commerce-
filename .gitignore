@@ -31,6 +31,7 @@ local_settings.py
 .env
 .env.*
 !.env.example
+/backend/api_client/api.http
 
 # ========================
 # Testing & Coverage

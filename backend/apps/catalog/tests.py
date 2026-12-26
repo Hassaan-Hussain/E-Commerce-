@@ -55,9 +55,9 @@ class CatalogAPITests(APITestCase):
 
         # URLs
         self.public_list_url = reverse("product-list")
-        self.admin_list_url = reverse("admin-products-list")
+        self.admin_list_url = reverse("product-list")
         self.admin_detail_url = reverse(
-            "admin-products-detail", kwargs={"pk": self.active_product.pk}
+            "product-detail", kwargs={"slug": self.active_product.slug}
         )
 
     def test_public_list_shows_only_active_products(self):
@@ -94,7 +94,7 @@ class CatalogAPITests(APITestCase):
     def test_anonymous_and_customer_cannot_create_product(self):
         """Anonymous users get 401/403 and regular customers get 403 on POST /api/v1/admin/products/."""
         payload = {
-            "category": self.category.pk,
+            "category_id": self.category.pk,
             "name": "Unauthorized Shirt",
             "slug": "unauthorized-shirt",
             "description": "Should not be created",
@@ -122,7 +122,7 @@ class CatalogAPITests(APITestCase):
 
         # Create (201 Created)
         create_payload = {
-            "category": self.category.pk,
+            "category_id": self.category.pk,
             "name": "Admin Created Shirt",
             "slug": "admin-created-shirt",
             "description": "Created by admin",

@@ -3,9 +3,11 @@ from .models import Category, Product, ProductVariant, ProductImage
 
 
 class CategorySerializer(serializers.ModelSerializer):
+    parent_id = serializers.IntegerField(read_only=True)
+
     class Meta:
         model = Category
-        fields = ["id", "name", "slug", "description", "is_active"]
+        fields = ["id", "parent_id", "name", "slug", "description", "is_active"]
 
 
 class ProductImageSerializer(serializers.ModelSerializer):
@@ -17,7 +19,7 @@ class ProductImageSerializer(serializers.ModelSerializer):
 class ProductVariantSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductVariant
-        fields = ["id", "sku", "name", "price", "is_active"]
+        fields = ["id", "sku", "name", "price", "stock", "is_active"]
 
     def validate_price(self, value):
         if value <= 0:
@@ -32,10 +34,10 @@ class ProductListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Product
-        fields = ["id", "name", "slug", "category", "status", "primary_image"]
+        fields = ["id", "name", "slug", "description", "base_price", "category", "status", "primary_image"]
 
     def get_primary_image(self, obj):
-        image = obj.images.filter(is_primary=True).first()
+        image = next((image for image in obj.images.all() if image.is_primary), None)
         return image.image_url if image else None
 
 
@@ -51,6 +53,7 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             "name",
             "slug",
             "description",
+            "base_price",
             "category",
             "status",
             "variants",
@@ -68,4 +71,4 @@ class AdminProductWriteSerializer(serializers.ModelSerializer):
     )
     class Meta:
         model = Product
-        fields = ["id", "category", "name", "slug", "description", "status"]
+        fields = ["id", "category_id", "name", "slug", "description", "base_price", "status"]
